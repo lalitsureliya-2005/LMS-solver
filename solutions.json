@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "generatedAt": "2026-11-22T09:57:20.313Z",
-    "totalProblems": 90,
-    "acceptedCount": 90,
-    "successRate": "100.0%"
+    "generatedAt": "2026-12-06T08:36:47.465Z",
+    "totalProblems": 100,
+    "acceptedCount": 99,
+    "successRate": "99.0%"
   },
   "solutions": [
     {
@@ -995,6 +995,116 @@
       "code": "import sys, heapq\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    adj = [[] for _ in range(n + 1)]\n    for _ in range(m):\n        u = int(next(it)); v = int(next(it)); w = int(next(it))\n        adj[u].append((v, w))\n        adj[v].append((u, w))\n    INF = 10**19\n    dist = [INF] * (n + 1)\n    dist[1] = 0\n    heap = [(0, 1)]\n    while heap:\n        d, u = heapq.heappop(heap)\n        if d != dist[u]:\n            continue\n        for v, w in adj[u]:\n            nd = d + w\n            if nd < dist[v]:\n                dist[v] = nd\n                heapq.heappush(heap, (nd, v))\n    out = []\n    for i in range(1, n + 1):\n        out.append(str(dist[i] if dist[i] != INF else -1))\n    sys.stdout.write(' '.join(out))\n\nif __name__ == \"__main__\":\n    main()",
       "solutionFile": "solutions/91-solution.py",
       "timestamp": "2026-11-22T09:57:20.313Z"
+    },
+    {
+      "id": 93,
+      "index": 92,
+      "name": "Rat in a Maze: All Paths",
+      "href": "/problems/adobe-rat-maze-all-paths-comb-0539?courseId=cmukqulxo07b92iuftcmscwzy&returnTo=%2Fcourses%2Fcompetitive-coding%2Fcompetitive",
+      "verdict": "Accepted",
+      "language": "python",
+      "code": "import sys\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    grid = data[1:1 + n]\n    if len(grid) < n:\n        return\n    # check start and end\n    if grid[0][0] != '1' or grid[n-1][n-1] != '1':\n        print(-1)\n        return\n\n    visited = [[False] * n for _ in range(n)]\n    paths = []\n\n    # direction order: D, L, R, U\n    dirs = [('D', 1, 0), ('L', 0, -1), ('R', 0, 1), ('U', -1, 0)]\n\n    def dfs(i, j, cur):\n        if i == n - 1 and j == n - 1:\n            paths.append(cur)\n            return\n        for ch, di, dj in dirs:\n            ni, nj = i + di, j + dj\n            if 0 <= ni < n and 0 <= nj < n and not visited[ni][nj] and grid[ni][nj] == '1':\n                visited[ni][nj] = True\n                dfs(ni, nj, cur + ch)\n                visited[ni][nj] = False\n\n    visited[0][0] = True\n    dfs(0, 0, \"\")\n    if not paths:\n        print(-1)\n    else:\n        print(len(paths))\n        for p in paths:\n            print(p)\n\nif __name__ == \"__main__\":\n    solve()",
+      "solutionFile": "solutions/92-solution.py",
+      "timestamp": "2026-12-06T08:33:23.292Z"
+    },
+    {
+      "id": 94,
+      "index": 93,
+      "name": "Next Taller Peak on the Trail",
+      "href": "/problems/sll26-12-next-taller-peak-on-the-trail?courseId=cmukqulxo07b92iuftcmscwzy&returnTo=%2Fcourses%2Fcompetitive-coding%2Fcompetitive",
+      "verdict": "Accepted",
+      "language": "python",
+      "code": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    head = int(data[1])\n    value = [0] * n\n    nxt = [0] * n\n    p = 2\n    for i in range(n):\n        value[i] = int(data[p])\n        nxt[i] = int(data[p + 1])\n        p += 2\n\n    order = []\n    cur = head\n    while cur != -1:\n        order.append(cur)\n        cur = nxt[cur]\n\n    ans = [0] * n\n    stack = []\n    for idx in order:\n        cur_val = value[idx]\n        while stack and cur_val > value[stack[-1]]:\n            prev = stack.pop()\n            ans[prev] = cur_val\n        stack.append(idx)\n\n    out = ' '.join(str(ans[idx]) for idx in order)\n    sys.stdout.write(out)\n\nif __name__ == \"__main__\":\n    main()",
+      "solutionFile": "solutions/93-solution.py",
+      "timestamp": "2026-12-06T08:33:41.726Z"
+    },
+    {
+      "id": 95,
+      "index": 94,
+      "name": "Settlement Cycles",
+      "href": "/problems/p26-e10-settlement-cycles?courseId=cmukqulxo07b92iuftcmscwzy&returnTo=%2Fcourses%2Fcompetitive-coding%2Fcompetitive",
+      "verdict": "Accepted",
+      "language": "python",
+      "code": "import sys\n\ndef solve():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    n = int(data[0])\n    m = int(data[1])\n    adj = [[] for _ in range(n + 1)]\n    radj = [[] for _ in range(n + 1)]\n    idx = 2\n    for _ in range(m):\n        u = int(data[idx]); v = int(data[idx + 1]); idx += 2\n        adj[u].append(v)\n        radj[v].append(u)\n\n    visited = [False] * (n + 1)\n    order = []\n\n    for start in range(1, n + 1):\n        if visited[start]:\n            continue\n        stack = [(start, 0)]\n        while stack:\n            node, state = stack.pop()\n            if state == 0:\n                if visited[node]:\n                    continue\n                visited[node] = True\n                stack.append((node, 1))\n                for nb in adj[node]:\n                    if not visited[nb]:\n                        stack.append((nb, 0))\n            else:\n                order.append(node)\n\n    visited2 = [False] * (n + 1)\n    comp_cnt = 0\n    max_sz = 0\n\n    for v in reversed(order):\n        if visited2[v]:\n            continue\n        size = 0\n        stack = [v]\n        visited2[v] = True\n        while stack:\n            node = stack.pop()\n            size += 1\n            for nb in radj[node]:\n                if not visited2[nb]:\n                    visited2[nb] = True\n                    stack.append(nb)\n        comp_cnt += 1\n        if size > max_sz:\n            max_sz = size\n\n    sys.stdout.write(f\"{comp_cnt} {max_sz}\")\n\nif __name__ == \"__main__\":\n    solve()",
+      "solutionFile": "solutions/94-solution.py",
+      "timestamp": "2026-12-06T08:34:00.755Z"
+    },
+    {
+      "id": 96,
+      "index": 95,
+      "name": "Flip the Even Platoons",
+      "href": "/problems/sll26-15-flip-the-even-platoons?courseId=cmukqulxo07b92iuftcmscwzy&returnTo=%2Fcourses%2Fcompetitive-coding%2Fcompetitive",
+      "verdict": "Accepted",
+      "language": "python",
+      "code": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    head = int(next(it))\n    value = [0] * n\n    nxt = [0] * n\n    for i in range(n):\n        value[i] = int(next(it))\n        nxt[i] = int(next(it))\n    order = []\n    cur = head\n    while cur != -1:\n        order.append(cur)\n        cur = nxt[cur]\n    idx = 0\n    g = 1\n    while idx < n:\n        actual = g if idx + g <= n else n - idx\n        if actual % 2 == 0:\n            order[idx:idx + actual] = reversed(order[idx:idx + actual])\n        idx += actual\n        g += 1\n    sys.stdout.write(' '.join(map(str, order)) + '\\n')\n    sys.stdout.write(' '.join(str(value[i]) for i in order))\n\nif __name__ == \"__main__\":\n    main()",
+      "solutionFile": "solutions/95-solution.py",
+      "timestamp": "2026-12-06T08:34:21.133Z"
+    },
+    {
+      "id": 97,
+      "index": 96,
+      "name": "Share the Queue Among K Counters",
+      "href": "/problems/sll26-11-share-the-queue-among-k-counters?courseId=cmukqulxo07b92iuftcmscwzy&returnTo=%2Fcourses%2Fcompetitive-coding%2Fcompetitive",
+      "verdict": "Accepted",
+      "language": "python",
+      "code": "import sys\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    head = int(next(it))\n    value = [0] * n\n    nxt = [0] * n\n    for i in range(n):\n        value[i] = int(next(it))\n        nxt[i] = int(next(it))\n    k = int(next(it))\n\n    # Count total nodes L by traversing from head\n    L = 0\n    cur = head\n    while cur != -1:\n        L += 1\n        cur = nxt[cur]\n\n    base = L // k\n    extra = L % k\n\n    cur = head\n    out = []\n    for i in range(k):\n        size = base + (1 if i < extra else 0)\n        if size == 0:\n            out.append(\"EMPTY\")\n        else:\n            vals = []\n            for _ in range(size):\n                vals.append(str(value[cur]))\n                cur = nxt[cur]\n            out.append(' '.join(vals))\n    sys.stdout.write('\\n'.join(out))\n\nif __name__ == \"__main__\":\n    main()",
+      "solutionFile": "solutions/96-solution.py",
+      "timestamp": "2026-12-06T08:34:40.630Z"
+    },
+    {
+      "id": 98,
+      "index": 97,
+      "name": "Convert a Binary Tree to a Doubly Linked List",
+      "href": "/problems/salesforce-convert-binary-tree-to-doubly-linked-list-comb-0769?courseId=cmukqulxo07b92iuftcmscwzy&returnTo=%2Fcourses%2Fcompetitive-coding%2Fcompetitive",
+      "verdict": "Accepted",
+      "language": "python",
+      "code": "import sys\nfrom collections import deque\n\nclass Node:\n    __slots__ = ('val', 'left', 'right')\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\ndef build_tree(tokens):\n    if not tokens or tokens[0] == 'N':\n        return None\n    root = Node(int(tokens[0]))\n    q = deque([root])\n    i = 1\n    n = len(tokens)\n    while q and i < n:\n        node = q.popleft()\n        # left child\n        if i < n:\n            t = tokens[i]; i += 1\n            if t != 'N':\n                node.left = Node(int(t))\n                q.append(node.left)\n        # right child\n        if i < n:\n            t = tokens[i]; i += 1\n            if t != 'N':\n                node.right = Node(int(t))\n                q.append(node.right)\n    return root\n\ndef inorder_to_dll(root):\n    stack = []\n    curr = root\n    prev = None\n    head = None\n    while stack or curr:\n        while curr:\n            stack.append(curr)\n            curr = curr.left\n        node = stack.pop()\n        if prev is None:\n            head = node\n        else:\n            prev.right = node\n            node.left = prev\n        prev = node\n        curr = node.right\n    tail = prev\n    return head, tail\n\ndef solve():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    m = int(data[0])\n    tokens = data[1:1 + m]\n    root = build_tree(tokens)\n    head, tail = inorder_to_dll(root)\n    forward = []\n    node = head\n    while node:\n        forward.append(str(node.val))\n        node = node.right\n    backward = []\n    node = tail\n    while node:\n        backward.append(str(node.val))\n        node = node.left\n    sys.stdout.write(' '.join(forward) + '\\n' + ' '.join(backward))\n\nif __name__ == \"__main__\":\n    solve()",
+      "solutionFile": "solutions/97-solution.py",
+      "timestamp": "2026-12-06T08:35:11.822Z"
+    },
+    {
+      "id": 99,
+      "index": 98,
+      "name": "Warehouse Robot Route",
+      "href": "/problems/p26-i06-warehouse-robot-route?courseId=cmukqulxo07b92iuftcmscwzy&returnTo=%2Fcourses%2Fcompetitive-coding%2Fcompetitive",
+      "verdict": "Accepted",
+      "language": "python",
+      "code": "import sys\nfrom collections import deque\n\ndef main():\n    data = sys.stdin.buffer.read().split()\n    if not data:\n        return\n    R = int(data[0]); C = int(data[1])\n    grid = [data[2 + i].decode() for i in range(R)]\n    if grid[0][0] == '#' or grid[R-1][C-1] == '#':\n        print(-1)\n        return\n    visited = [[False]*C for _ in range(R)]\n    q = deque()\n    q.append((0, 0, 0))\n    visited[0][0] = True\n    dirs = [(1,0), (-1,0), (0,1), (0,-1)]\n    while q:\n        r, c, d = q.popleft()\n        if r == R-1 and c == C-1:\n            print(d)\n            return\n        nd = d + 1\n        for dr, dc in dirs:\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < R and 0 <= nc < C and not visited[nr][nc] and grid[nr][nc] == '.':\n                visited[nr][nc] = True\n                q.append((nr, nc, nd))\n    print(-1)\n\nif __name__ == \"__main__\":\n    main()",
+      "solutionFile": "solutions/98-solution.py",
+      "timestamp": "2026-12-06T08:35:29.906Z"
+    },
+    {
+      "id": 100,
+      "index": 99,
+      "name": "Shortest Path in Unweighted Graph",
+      "href": "/problems/atlassian-shortest-path-in-unweighted-graph-comb-0589?courseId=cmukqulxo07b92iuftcmscwzy&returnTo=%2Fcourses%2Fcompetitive-coding%2Fcompetitive",
+      "verdict": "Runtime Error",
+      "language": "python",
+      "code": "import sys\nfrom collections import deque\n\ndef solve():\n    data = list(map(int, sys.stdin.buffer.read().split()))\n    if not data:\n        return\n    it = iter(data)\n    n = next(it)\n    m = next(it)\n    adj = [[] for _ in range(n)]\n    for _ in range(m):\n        try:\n            u = next(it)\n            v = next(it)\n        except StopIteration:\n            break\n        if 0 <= u < n and 0 <= v < n:\n            adj[u].append(v)\n            adj[v].append(u)\n    try:\n        source = next(it)\n    except StopIteration:\n        source = 0\n    dist = [-1] * n\n    if 0 <= source < n:\n        q = deque([source])\n        dist[source] = 0\n        while q:\n            u = q.popleft()\n            nd = dist[u] + 1\n            for v in adj[u]:\n                if dist[v] == -1:\n                    dist[v] = nd\n                    q.append(v)\n    sys.stdout.write(' '.join(map(str, dist)))\n\nif __name__ == \"__main__\":\n    solve()",
+      "solutionFile": "solutions/99-solution.py",
+      "timestamp": "2026-12-06T08:36:07.034Z"
+    },
+    {
+      "id": 101,
+      "index": 100,
+      "name": "Outage Spread Across the Rack Grid",
+      "href": "/problems/ds26-27-outage-spread-across-the-rack-grid?courseId=cmukqulxo07b92iuftcmscwzy&returnTo=%2Fcourses%2Fcompetitive-coding%2Fcompetitive",
+      "verdict": "Accepted",
+      "language": "python",
+      "code": "import sys\nfrom collections import deque\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    r = int(data[0])\n    c = int(data[1])\n    grid = [list(map(int, list(data[2 + i]))) for i in range(r)]\n\n    dist = [[-1] * c for _ in range(r)]\n    q = deque()\n    total_healthy = 0\n\n    for i in range(r):\n        for j in range(c):\n            val = grid[i][j]\n            if val == 2:\n                dist[i][j] = 0\n                q.append((i, j))\n            elif val == 1:\n                total_healthy += 1\n\n    visited_healthy = 0\n    max_dist = 0\n    dirs = [(1,0),(-1,0),(0,1),(0,-1)]\n\n    while q:\n        x, y = q.popleft()\n        cur_d = dist[x][y]\n        for dx, dy in dirs:\n            nx, ny = x + dx, y + dy\n            if 0 <= nx < r and 0 <= ny < c:\n                if grid[nx][ny] == 1 and dist[nx][ny] == -1:\n                    nd = cur_d + 1\n                    dist[nx][ny] = nd\n                    visited_healthy += 1\n                    if nd > max_dist:\n                        max_dist = nd\n                    q.append((nx, ny))\n\n    if total_healthy == 0:\n        print(\"0 0\")\n        return\n\n    if visited_healthy == total_healthy:\n        print(f\"{max_dist} 0\")\n    else:\n        survivors = total_healthy - visited_healthy\n        print(f\"-1 {survivors}\")\n\nif __name__ == \"__main__\":\n    main()",
+      "solutionFile": "solutions/100-solution.py",
+      "timestamp": "2026-12-06T08:36:27.917Z"
+    },
+    {
+      "id": 102,
+      "index": 101,
+      "name": "Critical Server Connections",
+      "href": "/problems/critical-server-connections?courseId=cmukqulxo07b92iuftcmscwzy&returnTo=%2Fcourses%2Fcompetitive-coding%2Fcompetitive",
+      "verdict": "Accepted",
+      "language": "python",
+      "code": "import sys\n\ndef solve():\n    data = sys.stdin.read().strip().split()\n    if not data:\n        return\n    it = iter(data)\n    n = int(next(it))\n    m = int(next(it))\n    adj = [[] for _ in range(n)]\n    edges = []\n    for _ in range(m):\n        a = int(next(it)); b = int(next(it))\n        adj[a].append(b)\n        adj[b].append(a)\n        edges.append((a, b))\n    sys.setrecursionlimit(1 << 25)\n    disc = [-1] * n\n    low = [0] * n\n    time = 0\n    bridges = []\n\n    def dfs(u, parent):\n        nonlocal time\n        disc[u] = low[u] = time\n        time += 1\n        for v in adj[u]:\n            if disc[v] == -1:\n                dfs(v, u)\n                low[u] = low[u] if low[u] < low[v] else low[v]\n                if low[v] > disc[u]:\n                    bridges.append((u, v))\n            elif v != parent:\n                if low[u] > disc[v]:\n                    low[u] = disc[v]\n\n    for i in range(n):\n        if disc[i] == -1:\n            dfs(i, -1)\n\n    out_lines = [str(len(bridges))]\n    for u, v in bridges:\n        out_lines.append(f\"{u} {v}\")\n    sys.stdout.write(\"\\n\".join(out_lines))\n\nif __name__ == \"__main__\":\n    solve()",
+      "solutionFile": "solutions/101-solution.py",
+      "timestamp": "2026-12-06T08:36:47.465Z"
     }
   ]
 }
